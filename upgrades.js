@@ -100,8 +100,58 @@ class SpeedUpgrade extends Upgrade {
             }
         }
     }
+}
 
+class ValueUpgrade extends Upgrade {
+    constructor() {
+        super("Increase Square Value", 25, 15, 10);
+    }
 
+    purchase() {
+        if (super.purchase()) {
+            Block.value = Math.ceil(Block.value * 1.2);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    increaseCost() {
+        this.cost *= 2;
+    }
+}
+
+class CountUpgrade extends Upgrade {
+    constructor() {
+        super("More Squares on Click", 100, 50, 5);
+    }
+
+    purchase() {
+        if (super.purchase()) {
+            Game.squaresPerClick += 1;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    increaseCost() {
+        this.cost = levelSwitch(this.level);
+
+        function levelSwitch(level) {
+            switch (level) {
+                case 2: return 500;
+                case 3: return 2500;
+                case 4: return 15000;
+                case 5: return Number.MAX_VALUE;
+                default: throw new Error("Invalid level");
+            }
+        }
+    }
 }
 
 new SpeedUpgrade();
+new ValueUpgrade();
+new CountUpgrade();
+
+//todo auto clicker, and range where you get double or something that moves around on the bottom

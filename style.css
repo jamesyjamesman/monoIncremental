@@ -17,6 +17,12 @@ body {
     flex-direction: column;
 }
 
+#shop {
+    display: flex;
+    gap: 0.2rem;
+    flex-direction: column;
+}
+
 #falling {
     flex: 0 1 70%;
     position: relative;

@@ -1,5 +1,6 @@
 class Game {
     static squares = 0;
+    static squaresPerClick = 1;
 
     static updateMenu() {
         document.getElementById("squareCount").textContent = Game.squares + "";
@@ -14,11 +15,11 @@ class Game {
 
 class Block {
     static container = document.getElementById("falling");
+    static value = 1;
 
     constructor(x, y) {
         this.x = x;
         this.y = y;
-        this.createDOMObject()
     }
 
     createDOMObject() {
@@ -28,7 +29,7 @@ class Block {
         block.style.top = this.y + "px";
         block.addEventListener("transitionend", () => {
             block.remove();
-            Game.earn(1);
+            Game.earn(Block.value);
             // Map relative position from left to right to (110, 880) Hz (A2-A5)
             const frequency = this.x/Block.container.getBoundingClientRect().width*770+110;
             // Rounds frequency to a common note frequency
