@@ -7,12 +7,14 @@ class Upgrade {
         this.name = name;
         this.cost = cost;
         this.unlockCost = unlockCost;
-        this.locked = true;
     }
 
     createDOMObject() {
         const container = document.createElement("div");
         container.classList.add("upgrade");
+        if (Game.squares < this.cost) {
+            container.style.cursor = "not-allowed"
+        }
 
         const title = document.createElement("span");
         title.textContent = this.name;
@@ -61,9 +63,8 @@ class Upgrade {
 
     static checkUnlock() {
         for (const upgrade of Upgrade.upgrades) {
-            if (upgrade.locked && Game.squares >= upgrade.unlockCost) {
+            if (Game.squares >= upgrade.unlockCost) {
                 upgrade.createDOMObject();
-                upgrade.locked = false;
             }
         }
     }
@@ -150,8 +151,41 @@ class CountUpgrade extends Upgrade {
     }
 }
 
+class AutoUpgrade extends Upgrade {
+    constructor() {
+        super("Automatic Square Generator", 200, 115, 10);
+        this.interval = null;
+        this.delay = 5000;
+    }
+
+    purchase() {
+        if (super.purchase()) {
+            this.delay /= 1.8;
+            if (this.interval)
+                clearInterval(this.interval);
+            this.interval = setInterval(() => this.createAutoBlock(), this.delay);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    increaseCost() {
+        this.cost = Math.ceil(this.cost * 1.5);
+    }
+
+    createAutoBlock() {
+        const rect = Block.container.getBoundingClientRect();
+        const x = rect.width * Math.random();
+        const y = rect.width * Math.random();
+        new Block(x, y).createDOMObject();
+    }
+}
+
 new SpeedUpgrade();
 new ValueUpgrade();
 new CountUpgrade();
+new AutoUpgrade();
 
-//todo auto clicker, and range where you get double or something that moves around on the bottom
+// todo range where you get double or something that moves around on the bottom
+// and click and drag to spawn
