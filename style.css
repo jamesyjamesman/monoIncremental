@@ -16,6 +16,7 @@ body {
     flex: 0 1 70%;
     position: relative;
     overflow: hidden;
+    transition: background-color 250ms ease-in-out;
 }
 
 .fallingBlock {

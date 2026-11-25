@@ -2,7 +2,10 @@ initialize();
 
 function initialize() {
     const fallingWindow = document.getElementById("falling");
+    fallingWindow.addEventListener("transitionend", () => {
+        fallingWindow.style.backgroundColor = "";
+    })
     fallingWindow.addEventListener("click", event => {
-        new Block(event.offsetX, event.offsetY);
+        new ClickBlock(event.offsetX, event.offsetY);
     });
 }

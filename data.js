@@ -31,5 +31,25 @@ class Block {
             block.style.top = `calc(100% - ${block.getBoundingClientRect().height}px)`;
         }, 10)
 
+        return true;
+    }
+}
+
+class ClickBlock extends Block {
+    static clickCooldown = 1000;
+    static lastClick = Date.now() - ClickBlock.clickCooldown;
+    constructor(x, y) {
+        super(x, y);
+    }
+
+    createDOMObject() {
+        const time = Date.now();
+        if (time - ClickBlock.lastClick > ClickBlock.clickCooldown) {
+            ClickBlock.lastClick = time;
+            return super.createDOMObject();
+        } else {
+            Block.container.style.backgroundColor = "#c55"
+            return false;
+        }
     }
 }
