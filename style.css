@@ -1,11 +1,20 @@
 body {
-    margin: 0;
+    margin: 1rem;
+    outline: grey solid 1rem;
+    height: calc(100vh - 2rem);
+    width: calc(100vw - 2rem);
+    display: flex;
+}
+
+#menu {
+    background-color: lightgrey;
+    border-right: 0.5rem grey solid;
+    flex: 0 1 30%;
 }
 
 #falling {
+    flex: 0 1 70%;
     position: relative;
-    height: 100vh;
-    width: 100vw;
     overflow: hidden;
 }
 
@@ -14,5 +23,32 @@ body {
     transition: top 0.5s cubic-bezier(.55,.06,.68,.19);
     height: 50px;
     width: 50px;
-    background-color: blue;
+    background-color: #333;
+}
+
+#squares {
+    margin: 0.4rem;
+}
+
+#squareIcon {
+    height: 0.8rem;
+    width: 0.8rem;
+    background-color: #333;
+    transform: rotate(45deg);
+    display: inline-block;
+    margin-right: 0.2rem;
+}
+
+#squareIcon:hover {
+    animation-name: rotate180;
+    animation-duration: 200ms;
+    animation-fill-mode: none;
+}
+
+@keyframes rotate180 {
+    from {
+        transform: rotate(45deg);
+    } to {
+        transform: rotate(225deg);
+    }
 }
