@@ -3,6 +3,12 @@ class Game {
 
     static updateMenu() {
         document.getElementById("squareCount").textContent = Game.squares + "";
+        Upgrade.checkUnlock();
+    }
+
+    static earn(amount) {
+        this.squares += amount;
+        this.updateMenu();
     }
 }
 
@@ -22,8 +28,7 @@ class Block {
         block.style.top = this.y + "px";
         block.addEventListener("transitionend", () => {
             block.remove();
-            Game.squares++;
-            Game.updateMenu();
+            Game.earn(1);
             // Map relative position from left to right to (110, 880) Hz (A2-A5)
             const frequency = this.x/Block.container.getBoundingClientRect().width*770+110;
             // Rounds frequency to a common note frequency

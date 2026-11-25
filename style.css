@@ -4,12 +4,17 @@ body {
     height: calc(100vh - 2rem);
     width: calc(100vw - 2rem);
     display: flex;
+    font-family: monospace;
 }
 
 #menu {
     background-color: lightgrey;
     border-right: 0.5rem grey solid;
     flex: 0 1 30%;
+    padding: 0.4rem;
+    display: flex;
+    gap: 0.3rem;
+    flex-direction: column;
 }
 
 #falling {
@@ -28,10 +33,10 @@ body {
 }
 
 #squares {
-    margin: 0.4rem;
+    /*margin: 0.4rem;*/
 }
 
-#squareIcon {
+.squareIcon {
     height: 0.8rem;
     width: 0.8rem;
     background-color: #333;
@@ -40,10 +45,34 @@ body {
     margin-right: 0.2rem;
 }
 
-#squareIcon:hover {
+.squareIcon:hover {
     animation-name: rotate180;
     animation-duration: 200ms;
     animation-fill-mode: none;
+}
+
+.upgrade {
+    border: solid 0.1rem #333;
+    background-color: #999;
+    border-radius: 0.1rem;
+    padding: 0.2rem;
+    display: flex;
+    gap: 0.2rem;
+    flex-direction: column;
+    user-select: none;
+}
+
+.upgrade:hover {
+    cursor: pointer;
+    background-color: #888;
+}
+
+.upgrade:active {
+    background-color: #666;
+}
+
+.upgradeTitle {
+    font-weight: bold;
 }
 
 @keyframes rotate180 {
