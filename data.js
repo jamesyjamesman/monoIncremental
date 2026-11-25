@@ -24,7 +24,12 @@ class Block {
             block.remove();
             Game.squares++;
             Game.updateMenu();
-            playSound(this.x/Block.container.getBoundingClientRect().width*600+200)
+            // Map relative position from left to right to (110, 880) Hz (A2-A5)
+            const frequency = this.x/Block.container.getBoundingClientRect().width*770+110;
+            // Rounds frequency to a common note frequency
+            // TODO: Lock to A major scale?
+            // const noteFrequency = Math.round(12 * (Math.log(frequency/440)/Math.log(2)))+69;
+            playSound(frequency)
         });
         Block.container.append(block);
 

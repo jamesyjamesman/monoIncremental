@@ -35,7 +35,7 @@ body {
     height: 0.8rem;
     width: 0.8rem;
     background-color: #333;
-    transform: rotate(45deg);
+    transform: rotate(-20deg);
     display: inline-block;
     margin-right: 0.2rem;
 }
