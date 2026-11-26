@@ -7,12 +7,13 @@ class Upgrade {
         this.name = name;
         this.cost = cost;
         this.unlockCost = unlockCost;
+        this.locked = true;
     }
 
     createDOMObject() {
         const container = document.createElement("div");
         container.classList.add("upgrade");
-        if (Game.squares < this.cost) {
+        if (this.locked) {
             container.style.cursor = "not-allowed"
         }
 
@@ -53,6 +54,7 @@ class Upgrade {
             this.level++;
             this.increaseCost();
             this.createDOMObject();
+            this.locked = Game.squares < this.cost;
             return true;
         } else {
             return false;
@@ -63,12 +65,15 @@ class Upgrade {
 
     static checkUnlock() {
         for (const upgrade of Upgrade.upgrades) {
-            if (Game.squares >= upgrade.unlockCost) {
+            if (upgrade.locked && Game.squares >= upgrade.unlockCost) {
+                upgrade.locked = false;
+                upgrade.createDOMObject();
+            } else if (!upgrade.locked && Game.squares < upgrade.unlockCost) {
+                upgrade.locked = true;
                 upgrade.createDOMObject();
             }
         }
     }
-
 }
 
 class SpeedUpgrade extends Upgrade {
