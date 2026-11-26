@@ -187,10 +187,54 @@ class AutoUpgrade extends Upgrade {
     }
 }
 
+class AreaUpgrade extends Upgrade {
+    constructor() {
+        super("Double Value Area", 1000, 700, 4);
+        this.widthPercent = 0.05;
+    }
+
+    purchase() {
+        if (super.purchase()) {
+            if (this.level === 2) this.startBonusTimer();
+            this.widthPercent += 0.02;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    increaseCost() {
+        this.cost *= 2;
+    }
+
+    startBonusTimer() {
+        setBonus(this);
+        setInterval(() =>
+            setBonus(this), 10000);
+
+        function setBonus(context) {
+            const containerWidth = Block.container.getBoundingClientRect().width;
+            const absoluteWidth = containerWidth * context.widthPercent;
+            const percentWidth = absoluteWidth/containerWidth * 100;
+            const bonusDiv = document.createElement("div");
+            bonusDiv.classList.add("bonus");
+            bonusDiv.style.width = percentWidth + "%";
+            const percentLeft = Math.random()*(containerWidth - absoluteWidth) / containerWidth * 100;
+            bonusDiv.style.left = percentLeft + "%";
+            bonusDiv.style.top = `calc(${Block.container.getBoundingClientRect().height}px - 1rem)`;
+            if (Game.bonusDiv) Game.bonusDiv.remove();
+            Game.bonusDiv = bonusDiv;
+            Game.bonusArea = [percentLeft, percentLeft+percentWidth];
+            Block.container.append(bonusDiv);
+        }
+    }
+
+}
+
 new SpeedUpgrade();
 new ValueUpgrade();
 new CountUpgrade();
 new AutoUpgrade();
+new AreaUpgrade(); // todo upgrade multiplier
 
-// todo range where you get double or something that moves around on the bottom
 // and click and drag to spawn

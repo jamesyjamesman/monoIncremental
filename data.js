@@ -1,6 +1,9 @@
 class Game {
     static squares = 0;
     static squaresPerClick = 1;
+    static bonusDiv = null;
+    static bonusArea = [null, null];
+    static bonusMultiplier = 2;
 
     static updateMenu() {
         document.getElementById("squareCount").textContent = Game.squares + "";
@@ -10,6 +13,15 @@ class Game {
     static earn(amount) {
         this.squares += amount;
         this.updateMenu();
+    }
+
+    static isInBonusArea(x) {
+        const containerWidth = Block.container.getBoundingClientRect().width;
+        if (Game.bonusArea[0] === null) return false;
+        console.log(x)
+        console.log(Game.bonusArea[0]/100 * containerWidth)
+        return x >= Game.bonusArea[0]/100 * containerWidth &&
+            x <= Game.bonusArea[1]/100 * containerWidth;
     }
 }
 
@@ -29,9 +41,15 @@ class Block {
         block.style.top = this.y + "px";
         block.addEventListener("transitionend", () => {
             block.remove();
-            Game.earn(Block.value);
             // Map relative position from left to right to (110, 880) Hz (A2-A5)
-            const frequency = this.x/Block.container.getBoundingClientRect().width*770+110;
+            let frequency = this.x/Block.container.getBoundingClientRect().width*770+110;
+
+            if (Game.isInBonusArea(this.x)) {
+                frequency *= 2;
+                Game.earn(Block.value * Game.bonusMultiplier);
+            } else {
+                Game.earn(Block.value);
+            }
             // Rounds frequency to a common note frequency
             // TODO: Lock to A major scale?
             // const noteFrequency = Math.round(12 * (Math.log(frequency/440)/Math.log(2)))+69;

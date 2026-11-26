@@ -88,3 +88,9 @@ body {
         transform: rotate(225deg);
     }
 }
+
+div.bonus {
+    height: 1rem;
+    background-color: #ddd;
+    position: absolute;
+}
