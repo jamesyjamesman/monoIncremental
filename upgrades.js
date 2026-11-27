@@ -189,14 +189,17 @@ class AutoUpgrade extends Upgrade {
 
 class AreaUpgrade extends Upgrade {
     constructor() {
-        super("Double Value Area", 1000, 700, 4);
-        this.widthPercent = 0.05;
+        super("Bonus Value Area", 1000, 700, 4);
+        this.widthPercent = 0.10;
+        this.interval = null;
     }
 
     purchase() {
         if (super.purchase()) {
             if (this.level === 2) this.startBonusTimer();
-            this.widthPercent += 0.02;
+            this.widthPercent *= 2;
+            if (this.level === this.maxLevel) Game.bonusMultiplier = 3;
+            this.startBonusTimer();
             return true;
         } else {
             return false;
@@ -208,8 +211,9 @@ class AreaUpgrade extends Upgrade {
     }
 
     startBonusTimer() {
+        if (this.interval) clearInterval(this.interval);
         setBonus(this);
-        setInterval(() =>
+        this.interval = setInterval(() =>
             setBonus(this), 10000);
 
         function setBonus(context) {
@@ -235,6 +239,6 @@ new SpeedUpgrade();
 new ValueUpgrade();
 new CountUpgrade();
 new AutoUpgrade();
-new AreaUpgrade(); // todo upgrade multiplier
+new AreaUpgrade();
 
 // and click and drag to spawn

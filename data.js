@@ -18,8 +18,6 @@ class Game {
     static isInBonusArea(x) {
         const containerWidth = Block.container.getBoundingClientRect().width;
         if (Game.bonusArea[0] === null) return false;
-        console.log(x)
-        console.log(Game.bonusArea[0]/100 * containerWidth)
         return x >= Game.bonusArea[0]/100 * containerWidth &&
             x <= Game.bonusArea[1]/100 * containerWidth;
     }
