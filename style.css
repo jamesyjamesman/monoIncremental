@@ -66,15 +66,19 @@ body {
     gap: 0.2rem;
     flex-direction: column;
     user-select: none;
+    cursor: pointer;
 }
 
 .upgrade:hover {
-    cursor: pointer;
     background-color: #888;
 }
 
 .upgrade:active {
     background-color: #666;
+}
+
+.upgrade.locked:hover, .upgrade.locked:active {
+    background-color: #999;
 }
 
 .upgradeTitle {
@@ -93,4 +97,9 @@ div.bonus {
     height: 1rem;
     background-color: #ddd;
     position: absolute;
+}
+
+.locked {
+    opacity: 0.8;
+    cursor: not-allowed;
 }

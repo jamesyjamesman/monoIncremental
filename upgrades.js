@@ -14,7 +14,7 @@ class Upgrade {
         const container = document.createElement("div");
         container.classList.add("upgrade");
         if (this.locked) {
-            container.style.cursor = "not-allowed"
+            container.classList.add("locked");
         }
 
         const title = document.createElement("span");
@@ -23,11 +23,10 @@ class Upgrade {
 
         const costContainer = document.createElement("div");
         const costAmount = document.createElement("span");
-        if (this.level < this.maxLevel) {
-            costAmount.textContent = this.cost + "";
-        } else {
+        if (this.cost === Infinity)
             costAmount.textContent = "∞";
-        }
+        else
+            costAmount.textContent = this.cost + "";
 
         const squareIcon = document.createElement("square");
         squareIcon.classList.add("squareIcon");
@@ -41,7 +40,7 @@ class Upgrade {
         container.addEventListener("click", () => this.purchase())
 
         if (this.DOMObject)
-            this.DOMObject.replaceWith(container)
+            this.DOMObject.replaceWith(container);
         else
             document.getElementById("shop").append(container);
         this.DOMObject = container;
@@ -53,22 +52,26 @@ class Upgrade {
             Game.earn(-this.cost);
             this.level++;
             this.increaseCost();
-            this.createDOMObject();
             this.locked = Game.squares < this.cost;
+            this.createDOMObject();
             return true;
         } else {
             return false;
         }
     }
 
-    increaseCost() {}
+    increaseCost() {
+        if (this.level === this.maxLevel) this.cost = Infinity;
+    }
 
     static checkUnlock() {
         for (const upgrade of Upgrade.upgrades) {
-            if (upgrade.locked && Game.squares >= upgrade.unlockCost) {
+            if (!upgrade.DOMObject && Game.squares >= upgrade.unlockCost && Game.squares >= upgrade.cost ||
+            upgrade.locked && Game.squares >= upgrade.cost) {
                 upgrade.locked = false;
                 upgrade.createDOMObject();
-            } else if (!upgrade.locked && Game.squares < upgrade.unlockCost) {
+            } else if (!upgrade.DOMObject && Game.squares >= upgrade.unlockCost && Game.squares < upgrade.cost ||
+            !upgrade.locked && Game.squares < upgrade.cost) {
                 upgrade.locked = true;
                 upgrade.createDOMObject();
             }
@@ -95,13 +98,14 @@ class SpeedUpgrade extends Upgrade {
 
     increaseCost() {
         this.cost = levelSwitch(this.level);
+        super.increaseCost();
 
         function levelSwitch(level) {
             switch (level) {
                 case 2: return 100;
                 case 3: return 2000;
                 case 4: return 10000;
-                case 5: return Number.MAX_VALUE;
+                case 5: return Infinity;
                 default: throw new Error("Invalid level");
             }
         }
@@ -124,6 +128,7 @@ class ValueUpgrade extends Upgrade {
 
     increaseCost() {
         this.cost *= 2;
+        super.increaseCost();
     }
 }
 
@@ -143,6 +148,7 @@ class CountUpgrade extends Upgrade {
 
     increaseCost() {
         this.cost = levelSwitch(this.level);
+        super.increaseCost();
 
         function levelSwitch(level) {
             switch (level) {
@@ -177,6 +183,7 @@ class AutoUpgrade extends Upgrade {
 
     increaseCost() {
         this.cost = Math.ceil(this.cost * 1.5);
+        super.increaseCost();
     }
 
     createAutoBlock() {
@@ -208,6 +215,7 @@ class AreaUpgrade extends Upgrade {
 
     increaseCost() {
         this.cost *= 2;
+        super.increaseCost();
     }
 
     startBonusTimer() {
