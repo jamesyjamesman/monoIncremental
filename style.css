@@ -1,4 +1,8 @@
 body {
+    margin: 0;
+}
+
+#game {
     margin: 1rem;
     outline: grey solid 1rem;
     height: calc(100vh - 2rem);
@@ -9,7 +13,7 @@ body {
 
 #menu {
     background-color: lightgrey;
-    border-right: 0.5rem grey solid;
+    border-right: 1rem grey solid;
     flex: 0 1 30%;
     padding: 0.4rem;
     display: flex;
@@ -102,4 +106,47 @@ div.bonus {
 .locked {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+#tutorial {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    top: 0;
+    left: 0;
+}
+
+#textContainer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 40vw;
+    margin-left: 30vh;
+    margin-bottom: 30vw;
+    z-index: 1;
+    color: white;
+    background-color: black;
+    padding: 1rem;
+    gap: 1rem;
+    border: 0.2rem solid white;
+}
+
+#textContainer > p {
+    margin: 0;
+}
+
+#darken {
+    position: absolute;
+    background-color: black;
+    opacity: 0.7;
+    height: 100%;
+    width: 100%;
+}
+
+/* undo #darken darkness*/
+.interesting {
+    filter: brightness(130%);
 }

@@ -1,3 +1,4 @@
+let inTutorial = false;
 initialize();
 
 function initialize() {
@@ -6,6 +7,7 @@ function initialize() {
         fallingWindow.style.backgroundColor = "";
     })
     fallingWindow.addEventListener("click", event => {
+        if (inTutorial) return;
         const success = new ClickBlock(event.offsetX, event.offsetY).createDOMObject();
         if (success) {
             fallingWindow.style.cursor = "not-allowed";
@@ -15,4 +17,24 @@ function initialize() {
             }
         }
     });
+
+    const startText = "Welcome to the game! Your goal is to collect squares. Click the button below to close the tutorial, then click the empty area to start making squares!";
+    openTutorial(startText, document.getElementById("falling"));
+}
+
+function openTutorial(text, elementOfInterest) {
+    inTutorial = true;
+    const tutorial = document.getElementById("tutorial");
+    tutorial.querySelector("#tutorialText").textContent = text;
+
+    tutorial.style.display = "";
+    document.getElementById("closeTutorial").focus();
+    elementOfInterest.classList.add("interesting");
+}
+
+function closeTutorial() {
+    inTutorial = false;
+    const tutorial = document.getElementById("tutorial");
+    document.querySelector(".interesting").classList.remove("interesting");
+    tutorial.style.display = "none";
 }
