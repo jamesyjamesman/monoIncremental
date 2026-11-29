@@ -13,6 +13,7 @@ class Game {
     static earn(amount) {
         this.squares += amount;
         this.updateMenu();
+        TutorialTriggers.checkAllTriggers(); // Most triggers are square related somehow
     }
 
     static isInBonusArea(x) {
@@ -48,9 +49,7 @@ class Block {
             } else {
                 Game.earn(Block.value);
             }
-            // Rounds frequency to a common note frequency
-            // TODO: Lock to A major scale?
-            // const noteFrequency = Math.round(12 * (Math.log(frequency/440)/Math.log(2)))+69;
+            // Maybe: lock to A major scale?
             playSound(frequency)
         });
         Block.container.append(block);
@@ -92,3 +91,37 @@ function playSound(frequency, duration=0.1) {
     oscillator.start();
     oscillator.stop(context.currentTime + duration);
 }
+
+class TutorialTriggers {
+    static triggers = TutorialTriggers.initializeTriggers();
+
+    static initializeTriggers() {
+        const triggers = new Map();
+
+        triggers.set(() =>
+            Game.squares > 0
+        , () => {
+            const text = "This is your current number of squares (currency). This is what you want to maximize! So, get clicking!";
+            openTutorial(text, document.getElementById("squares"));
+        });
+
+        triggers.set(() =>
+            Game.squares >= Upgrade.upgrades.toSorted((a, b) => a.unlockCost - b.unlockCost)[0].unlockCost
+        , () => {
+           const text = "Upgrades are unlocked at a certain number of squares. Once you can afford them, indicated by the number of squares on the upgrade, you can purchase the upgrade. Upgrades can be purchased multiple times.";
+           openTutorial(text, Upgrade.upgrades.toSorted((a, b) => a.unlockCost - b.unlockCost)[0].DOMObject)
+        });
+        return triggers;
+    }
+
+    static checkAllTriggers() {
+        for (const key of TutorialTriggers.triggers.keys()) {
+            if (key()) {
+                TutorialTriggers.triggers.get(key)();
+                TutorialTriggers.triggers.delete(key);
+            }
+        }
+    }
+}
+
+TutorialTriggers.initializeTriggers();
