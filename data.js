@@ -97,12 +97,6 @@ class ClickBlock extends Block {
     }
 }
 
-class TutorialInProgressError extends Error {
-    constructor() {
-        super("Only one tutorial may be activated at once!");
-    }
-}
-
 class TutorialTriggers {
     static triggers = TutorialTriggers.initializeTriggers();
 
@@ -180,15 +174,8 @@ class TutorialTriggers {
     static checkAllTriggers() {
         for (const key of TutorialTriggers.triggers.keys()) {
             if (key()) {
-                try {
-                    TutorialTriggers.triggers.get(key)();
-                    TutorialTriggers.triggers.delete(key);
-                } catch (e) {
-                    if (e instanceof TutorialInProgressError) {}
-                    else throw e;
-                } // Multiple triggers can happen at once,
-                // but the tutorial can only be activated once at a time.
-                // Simply discard the attempt and try again later.
+                TutorialTriggers.triggers.get(key)();
+                TutorialTriggers.triggers.delete(key);
             }
         }
     }

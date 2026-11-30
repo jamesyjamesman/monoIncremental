@@ -49,8 +49,13 @@ function playSound(frequency, duration=0.1, type="triangle") {
     oscillator.stop(now + duration);
 }
 
+const tutorialStack = []
+
 function openTutorial(text, elementOfInterest) {
-    if (inTutorial) throw new TutorialInProgressError();
+    if (inTutorial) {
+        tutorialStack.push([text, elementOfInterest]);
+        return;
+    }
     inTutorial = true;
     const tutorial = document.getElementById("tutorial");
     tutorial.querySelector("#tutorialText").textContent = text;
@@ -65,4 +70,7 @@ function closeTutorial() {
     const tutorial = document.getElementById("tutorial");
     document.querySelector(".interesting").classList.remove("interesting");
     tutorial.style.display = "none";
+    if (tutorialStack.length > 0) {
+        openTutorial(...tutorialStack.pop())
+    }
 }
