@@ -44,7 +44,6 @@ class Upgrade {
         else
             document.getElementById("shop").append(container);
         this.DOMObject = container;
-
     }
 
     purchase() {
@@ -62,6 +61,31 @@ class Upgrade {
 
     increaseCost() {
         if (this.level === this.maxLevel) this.cost = Infinity;
+    }
+
+    static upgradeFactory(serializedUpgrade) {
+        const upgrade = new (Upgrade.upgrades.find(up => up.name === serializedUpgrade.name).constructor)();
+        for (const [key, value] of Object.entries(serializedUpgrade)) {
+            upgrade[key] = value;
+        }
+        if (upgrade.level === upgrade.maxLevel) upgrade.cost = Infinity // Infinity serializes as null
+        upgrade.DOMObject = undefined; // HTML elements do not serialize well
+
+        if (upgrade.level > 1 || Game.squares > upgrade.unlockCost)
+            upgrade.createDOMObject();
+
+        // Start intervals if the upgrade has been purchased
+        if (upgrade.level > 1) {
+            if (upgrade instanceof AutoUpgrade) {
+                upgrade.interval = setInterval(() => upgrade.createAutoBlock(), upgrade.delay);
+                // Note: Due to browser limitations, sounds won't play until the user clicks something.
+            } else if (upgrade instanceof AreaUpgrade) {
+                upgrade.interval = null;
+                upgrade.startBonusTimer();
+            }
+        }
+
+        return upgrade;
     }
 
     static checkUnlock() {
@@ -90,6 +114,7 @@ class SpeedUpgrade extends Upgrade {
                 ClickBlock.clickCooldown /= 2;
             else
                 ClickBlock.clickCooldown = 0;
+            save()
             return true;
         } else {
             return false;
@@ -120,6 +145,7 @@ class ValueUpgrade extends Upgrade {
     purchase() {
         if (super.purchase()) {
             Block.value = Math.ceil(Block.value * 1.2);
+            save()
             return true;
         } else {
             return false;
@@ -140,6 +166,7 @@ class CountUpgrade extends Upgrade {
     purchase() {
         if (super.purchase()) {
             Game.squaresPerClick += 1;
+            save()
             return true;
         } else {
             return false;
@@ -175,6 +202,7 @@ class AutoUpgrade extends Upgrade {
             if (this.interval)
                 clearInterval(this.interval);
             this.interval = setInterval(() => this.createAutoBlock(), this.delay);
+            save()
             return true;
         } else {
             return false;
@@ -207,6 +235,7 @@ class AreaUpgrade extends Upgrade {
             this.widthPercent *= 2;
             if (this.level === this.maxLevel) Game.bonusMultiplier = 3;
             this.startBonusTimer();
+            save()
             return true;
         } else {
             return false;

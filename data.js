@@ -14,6 +14,7 @@ class Game {
         this.squares += amount;
         this.updateMenu();
         TutorialTriggers.checkAllTriggers(); // Most triggers are square related somehow
+        save();
     }
 
     static isInBonusArea(x) {
@@ -96,7 +97,11 @@ class ClickBlock extends Block {
     }
 }
 
-class TutorialInProgressError extends Error {}
+class TutorialInProgressError extends Error {
+    constructor() {
+        super("Only one tutorial may be activated at once!");
+    }
+}
 
 class TutorialTriggers {
     static triggers = TutorialTriggers.initializeTriggers();
@@ -187,6 +192,46 @@ class TutorialTriggers {
             }
         }
     }
+
+    static filterCompletedTriggers() {
+        for (const key of TutorialTriggers.triggers.keys()) {
+            if (key())
+                TutorialTriggers.triggers.delete(key);
+        }
+    }
 }
 
 TutorialTriggers.initializeTriggers();
+
+
+function save() {
+    // Convert static Game entries to an object
+    const game = {}
+    Object.entries(Game).forEach(entry => game[entry[0]] = entry[1]);
+    const saveData = {
+        game: game,
+        upgrades: Upgrade.upgrades,
+        blockValue: Block.value,
+        clickCooldown: ClickBlock.clickCooldown
+    }
+    localStorage.setItem("save", JSON.stringify(saveData));
+}
+
+function load() {
+    let saveData = localStorage.getItem("save");
+    if (!saveData) return false;
+
+    saveData = JSON.parse(saveData);
+    Game.squares = saveData.game.squares;
+    Game.bonusMultiplier = saveData.game.bonusMultiplier;
+    Game.squaresPerClick = saveData.game.squaresPerClick;
+    Block.value = saveData.blockValue;
+    ClickBlock.clickCooldown = saveData.clickCooldown;
+
+    const newUpgrades = [];
+    saveData.upgrades.forEach(upgrade => newUpgrades.push(Upgrade.upgradeFactory(upgrade)));
+    Upgrade.upgrades = newUpgrades;
+    TutorialTriggers.filterCompletedTriggers();
+    Game.updateMenu();
+    return true;
+}

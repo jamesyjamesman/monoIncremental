@@ -2,6 +2,7 @@ let inTutorial = false;
 initialize();
 
 function initialize() {
+    const newGame = !load();
     const fallingWindow = document.getElementById("falling");
     fallingWindow.addEventListener("transitionend", () => {
         fallingWindow.style.backgroundColor = "";
@@ -28,8 +29,10 @@ function initialize() {
         }
     });
 
-    const startText = "Welcome to the game! Your goal is to collect squares. Click the button below to close the tutorial, then click the empty area to start making squares!";
-    openTutorial(startText, document.getElementById("falling"));
+    if (newGame) {
+        const startText = "Welcome to the game! Your goal is to collect squares. Click the button below to close the tutorial, then click the empty area to start making squares!";
+        openTutorial(startText, document.getElementById("falling"));
+    }
 }
 
 function playSound(frequency, duration=0.1, type="triangle") {
@@ -47,7 +50,7 @@ function playSound(frequency, duration=0.1, type="triangle") {
 }
 
 function openTutorial(text, elementOfInterest) {
-    if (inTutorial) throw new TutorialInProgressError("Only one tutorial at a time!");
+    if (inTutorial) throw new TutorialInProgressError();
     inTutorial = true;
     const tutorial = document.getElementById("tutorial");
     tutorial.querySelector("#tutorialText").textContent = text;
