@@ -92,33 +92,95 @@ function playSound(frequency, duration=0.1) {
     oscillator.stop(context.currentTime + duration);
 }
 
+class TutorialInProgressError extends Error {}
+
+
 class TutorialTriggers {
     static triggers = TutorialTriggers.initializeTriggers();
 
     static initializeTriggers() {
         const triggers = new Map();
 
+        // One square obtained
         triggers.set(() =>
             Game.squares > 0
         , () => {
-            const text = "This is your current number of squares (currency). This is what you want to maximize! So, get clicking!";
+            const text = "This is your current number of squares (currency). This is what you want to maximize! So, get clicking! Though, keep in mind there is a cooldown between clicks. Maybe there's a way to reduce that...?";
             openTutorial(text, document.getElementById("squares"));
         });
 
+        // Cheapest upgrade unlocked
         triggers.set(() =>
             Game.squares >= Upgrade.upgrades.toSorted((a, b) => a.unlockCost - b.unlockCost)[0].unlockCost
         , () => {
            const text = "Upgrades are unlocked at a certain number of squares. Once you can afford them, indicated by the number of squares on the upgrade, you can purchase the upgrade. Upgrades can be purchased multiple times.";
            openTutorial(text, Upgrade.upgrades.toSorted((a, b) => a.unlockCost - b.unlockCost)[0].DOMObject)
         });
+
+        // Bonus Area upgrade unlocked
+        triggers.set(() =>
+            Upgrade.upgrades.find(upgrade => upgrade.name === "Bonus Value Area").level > 1
+        , () => {
+           const text = "The bonus area is a small area at the bottom of the screen that grants a multiplier when squares fall into it. The multiplier is x2 or x3, depending on the level of the upgrade.";
+           setTimeout(() => openTutorial(text, document.querySelector(".bonus")), 10); // .bonus doesn't exist when called, so wait a bit. This is hacky but it works (for now)
+        });
+
+        // Every upgrade unlocked
+        triggers.set(() =>
+            Upgrade.upgrades.reduce((a, b) => a && b.level > 1, true)
+        , () => {
+           const text = "You've unlocked every upgrade! But can you max them all out?";
+           openTutorial(text, document.getElementById("shop"));
+        });
+
+        // Every upgrade maxed
+        triggers.set(() =>
+            Upgrade.upgrades.reduce((a, b) => a && b.level === b.maxLevel, true)
+        , () => {
+            const text = "You have maxed out every upgrade! That's all there is to the game. But, your number of squares can grow ever larger...";
+            openTutorial(text, document.getElementById("shop"));
+        });
+
+        // 100,000 squares reached
+        triggers.set(() =>
+            Game.squares > 1e5
+        , () => {
+            const text = `You have ${Game.squares} squares... Isn't it about time to quit?`;
+            openTutorial(text, document.getElementById("squares"));
+        });
+
+        // 1,000,000 squares reached
+        triggers.set(() =>
+            Game.squares > 1e6
+        , () => {
+            const text = `You have ${Game.squares} squares. Please stop.`;
+            openTutorial(text, document.getElementById("squares"));
+        });
+
+        // Infinity squares reached (cheating)
+        triggers.set(() =>
+            Game.squares === Infinity
+        , () => {
+            const text = "Cheater.";
+            openTutorial(text, document.getElementById("squares"));
+            setTimeout(() => window.location.reload(), 5000);
+        });
+
         return triggers;
     }
 
     static checkAllTriggers() {
         for (const key of TutorialTriggers.triggers.keys()) {
             if (key()) {
-                TutorialTriggers.triggers.get(key)();
-                TutorialTriggers.triggers.delete(key);
+                try {
+                    TutorialTriggers.triggers.get(key)();
+                    TutorialTriggers.triggers.delete(key);
+                } catch (e) {
+                    if (e instanceof TutorialInProgressError) {}
+                    else throw e;
+                } // Multiple triggers can happen at once,
+                // but the tutorial can only be activated once at a time.
+                // Simply discard the attempt and try again later.
             }
         }
     }

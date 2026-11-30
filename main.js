@@ -23,7 +23,7 @@ function initialize() {
 }
 
 function openTutorial(text, elementOfInterest) {
-    if (inTutorial) throw new Error("Only one tutorial at a time!");
+    if (inTutorial) throw new TutorialInProgressError("Only one tutorial at a time!");
     inTutorial = true;
     const tutorial = document.getElementById("tutorial");
     tutorial.querySelector("#tutorialText").textContent = text;
@@ -31,6 +31,7 @@ function openTutorial(text, elementOfInterest) {
     tutorial.style.display = "";
     document.getElementById("closeTutorial").focus();
     elementOfInterest.classList.add("interesting");
+    console.log(elementOfInterest);
 }
 
 function closeTutorial() {

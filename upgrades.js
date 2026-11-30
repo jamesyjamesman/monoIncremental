@@ -49,8 +49,8 @@ class Upgrade {
 
     purchase() {
         if (Game.squares >= this.cost && this.level <= this.maxLevel) {
-            Game.earn(-this.cost);
             this.level++;
+            Game.earn(-this.cost);
             this.increaseCost();
             this.locked = Game.squares < this.cost;
             this.createDOMObject();
@@ -229,7 +229,12 @@ class AreaUpgrade extends Upgrade {
             const absoluteWidth = containerWidth * context.widthPercent;
             const percentWidth = absoluteWidth/containerWidth * 100;
             const bonusDiv = document.createElement("div");
-            bonusDiv.classList.add("bonus");
+            const oldBonus = document.querySelector(".bonus");
+            if (oldBonus) {
+                bonusDiv.classList = oldBonus.classList; // Maintain interesting class for tutorial
+            } else {
+                bonusDiv.classList.add("bonus");
+            }
             bonusDiv.style.width = percentWidth + "%";
             const percentLeft = Math.random()*(containerWidth - absoluteWidth) / containerWidth * 100;
             bonusDiv.style.left = percentLeft + "%";

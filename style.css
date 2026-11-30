@@ -43,7 +43,7 @@ body {
 }
 
 #squares {
-    /*margin: 0.4rem;*/
+    padding: 0.4rem;
 }
 
 .squareIcon {
@@ -146,7 +146,7 @@ div.bonus {
     width: 100%;
 }
 
-/* undo #darken darkness*/
+/* undo #darken darkness (roughly) */
 .interesting {
     filter: brightness(calc(1/.7));
     backdrop-filter: brightness(calc(1/.7));
