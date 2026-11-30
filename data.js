@@ -36,15 +36,29 @@ class Block {
     createDOMObject() {
         const block = document.createElement("div");
         block.classList.add("fallingBlock");
-        block.style.left = this.x + "px";
-        block.style.top = this.y + "px";
+        Block.container.append(block);
+        const bounds = block.getBoundingClientRect();
+        const containerBounds = Block.container.getBoundingClientRect();
+
+        const minX = bounds.width/2;
+        const maxX = containerBounds.width - bounds.width/2;
+        const minY = bounds.height/2;
+        const maxY = containerBounds.height - bounds.height/2 - 32; // Small gap to fall
+
+        this.x = Math.max(minX, this.x);
+        this.x = Math.min(maxX, this.x);
+        this.y = Math.max(minY, this.y);
+        this.y = Math.min(maxY, this.y);
+
+
+        block.style.left = this.x - bounds.width/2 + "px";
+        block.style.top = this.y - bounds.height/2 + "px";
         block.addEventListener("transitionend", () => {
-            const width = block.getBoundingClientRect().width;
             block.remove();
             // Map relative position from left to right to (110, 880) Hz (A2-A5)
             let frequency = this.x/Block.container.getBoundingClientRect().width*770+110;
 
-            if (Game.isInBonusArea(this.x) || Game.isInBonusArea(this.x + width)) {
+            if (Game.isInBonusArea(this.x - bounds.width/2) || Game.isInBonusArea(this.x + bounds.width/2)) {
                 frequency *= 2;
                 Game.earn(Block.value * Game.bonusMultiplier);
             } else {
@@ -53,7 +67,6 @@ class Block {
             // Maybe: lock to A major scale?
             playSound(frequency)
         });
-        Block.container.append(block);
 
         setTimeout(() => {
             block.style.top = `calc(100% - ${block.getBoundingClientRect().height}px)`;

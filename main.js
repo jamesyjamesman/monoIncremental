@@ -31,7 +31,6 @@ function openTutorial(text, elementOfInterest) {
     tutorial.style.display = "";
     document.getElementById("closeTutorial").focus();
     elementOfInterest.classList.add("interesting");
-    console.log(elementOfInterest);
 }
 
 function closeTutorial() {

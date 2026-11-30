@@ -64,7 +64,6 @@ body {
 .upgrade {
     border: solid 0.1rem #333;
     background-color: #999;
-    border-radius: 0.1rem;
     padding: 0.2rem;
     display: flex;
     gap: 0.2rem;
