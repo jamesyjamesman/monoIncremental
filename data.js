@@ -90,24 +90,13 @@ class ClickBlock extends Block {
             return super.createDOMObject();
         } else {
             Block.container.style.backgroundColor = "#c55"
-            playSound(100, 0.25)
+            playSound(100, 0.25, "square")
             return false;
         }
     }
 }
 
-function playSound(frequency, duration=0.1) {
-    const context = new AudioContext();
-    const oscillator = new OscillatorNode(context, {type: "square", frequency: frequency});
-    const gain = new GainNode(context, {gain: 0.01})
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start();
-    oscillator.stop(context.currentTime + duration);
-}
-
 class TutorialInProgressError extends Error {}
-
 
 class TutorialTriggers {
     static triggers = TutorialTriggers.initializeTriggers();

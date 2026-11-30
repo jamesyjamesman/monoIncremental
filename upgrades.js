@@ -164,7 +164,7 @@ class CountUpgrade extends Upgrade {
 
 class AutoUpgrade extends Upgrade {
     constructor() {
-        super("Automatic Square Generator", 200, 115, 10);
+        super("Automatic Square Generator", 200, 115, 8);
         this.interval = null;
         this.delay = 5000;
     }
@@ -182,7 +182,7 @@ class AutoUpgrade extends Upgrade {
     }
 
     increaseCost() {
-        this.cost = Math.ceil(this.cost * 1.5);
+        this.cost = Math.ceil(this.cost * 1.8);
         super.increaseCost();
     }
 

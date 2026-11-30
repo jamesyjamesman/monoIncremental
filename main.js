@@ -22,6 +22,20 @@ function initialize() {
     openTutorial(startText, document.getElementById("falling"));
 }
 
+function playSound(frequency, duration=0.1, type="triangle") {
+    const gainAmount = type === "square" ? 0.01 : 0.1;
+    const context = new AudioContext();
+    const oscillator = new OscillatorNode(context, {type: type, frequency: frequency});
+    const gain = new GainNode(context)
+    const now = context.currentTime;
+    gain.gain.setValueAtTime(gainAmount, now);
+    gain.gain.linearRampToValueAtTime(0, now + duration - 0.02)
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start();
+    oscillator.stop(now + duration);
+}
+
 function openTutorial(text, elementOfInterest) {
     if (inTutorial) throw new TutorialInProgressError("Only one tutorial at a time!");
     inTutorial = true;
