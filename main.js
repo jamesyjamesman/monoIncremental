@@ -8,12 +8,22 @@ function initialize() {
     })
     fallingWindow.addEventListener("click", event => {
         if (inTutorial) return;
-        const success = new ClickBlock(event.offsetX, event.offsetY).createDOMObject();
+        let x = event.offsetX;
+        let y = event.offsetY;
+        if (event.target !== fallingWindow) {
+            const rect = event.target.getBoundingClientRect();
+            const windowRect = fallingWindow.getBoundingClientRect();
+            x += rect.left - windowRect.left;
+            y += rect.top - windowRect.top;
+        }
+        const success = new ClickBlock(x, y).createDOMObject();
         if (success) {
-            fallingWindow.style.cursor = "not-allowed";
-            setTimeout(() => fallingWindow.style.cursor = "", ClickBlock.clickCooldown);
+            if (ClickBlock.clickCooldown > 0) { // Stops cursor flash
+                fallingWindow.style.cursor = "not-allowed";
+                setTimeout(() => fallingWindow.style.cursor = "", ClickBlock.clickCooldown);
+            }
             for (let i = 1; i < Game.squaresPerClick; i++) {
-                setTimeout(() => new Block(event.offsetX, event.offsetY).createDOMObject(), i * 100);
+                setTimeout(() => new Block(x, y).createDOMObject(), i * 100);
             }
         }
     });
