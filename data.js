@@ -39,11 +39,12 @@ class Block {
         block.style.left = this.x + "px";
         block.style.top = this.y + "px";
         block.addEventListener("transitionend", () => {
+            const width = block.getBoundingClientRect().width;
             block.remove();
             // Map relative position from left to right to (110, 880) Hz (A2-A5)
             let frequency = this.x/Block.container.getBoundingClientRect().width*770+110;
 
-            if (Game.isInBonusArea(this.x)) {
+            if (Game.isInBonusArea(this.x) || Game.isInBonusArea(this.x + width)) {
                 frequency *= 2;
                 Game.earn(Block.value * Game.bonusMultiplier);
             } else {
